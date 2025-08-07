@@ -4,3 +4,9 @@
     --color-primary: #3674B5;
     --color-secondary: #00809D;
 }
+
+::selection {
+    background-color: #c0f5d6;
+    color: black;
+}
+
