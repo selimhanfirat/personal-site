@@ -1,20 +1,14 @@
 import Link from "next/link";
+import NavItem from "@/components/NavItem";
 
 function Navbar() {
     return (
             <nav className="flex gap-x-10 text-black sticky-top p-5 justify-center items-center">
-                <Link href="/" className="">
-                    about
-                </Link>
-                <Link href="/projects" className="">
-                    projects
-                </Link>
-                <Link href="/" className="">
-                    blog
-                </Link>
-                <Link href="/" className="">
-                    contact
-                </Link>
+                <NavItem href = "about"></NavItem>
+                <NavItem href = "projects"></NavItem>
+                <NavItem href = "gallery"></NavItem>
+                <NavItem href = "feedback"></NavItem>
+
             </nav>
     );
 }
