@@ -1,3 +1,5 @@
+import '@fontsource/b612/400.css';
+import '@fontsource/b612/700.css';
 import './style.css';
 import { TOY_DEFAULTS } from './config';
 import { startRouter } from './router';
@@ -40,6 +42,7 @@ let first = true;
 startRouter((route) => {
   stage.word.setText(route.word, first);
   first = false;
+  document.body.dataset.route = route.id;
   page.show(route);
   toy.setVisible(route.id === 'home');
   hint.hidden = route.id !== 'home';

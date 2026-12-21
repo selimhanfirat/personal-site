@@ -1,26 +1,58 @@
-export type RouteId = 'home' | 'projects' | 'about' | 'contact' | 'lost';
+import { FEATURED } from './content';
+
+export type RouteId = 'home' | 'projects' | 'project' | 'about' | 'contact' | 'lost';
 
 export interface Route {
   id: RouteId;
-  /** URL path, or null for the catch-all "lost" page. */
-  path: string | null;
   /** The word the 3D scene shows on this page. */
   word: string;
+  /** The page's heading in the content panel. */
+  heading: string;
   title: string;
+  /** For `project` routes: which project (FEATURED[].slug). */
+  slug?: string;
 }
 
-export const ROUTES: Record<RouteId, Route> = {
-  home: { id: 'home', path: '/', word: 'selimhan', title: 'selimhan' },
-  projects: { id: 'projects', path: '/projects', word: 'projects', title: 'projects · selimhan' },
-  about: { id: 'about', path: '/about', word: 'about', title: 'about · selimhan' },
-  contact: { id: 'contact', path: '/contact', word: 'contact', title: 'contact · selimhan' },
-  lost: { id: 'lost', path: null, word: 'lost', title: 'lost · selimhan' },
+const PAGES: Record<string, Route> = {
+  '/': { id: 'home', word: 'selimhan', heading: 'selimhan', title: 'selimhan' },
+  '/projects': {
+    id: 'projects',
+    word: 'projects',
+    heading: 'Projects',
+    title: 'Projects · selimhan',
+  },
+  '/about': { id: 'about', word: 'about', heading: 'About', title: 'About · selimhan' },
+  '/contact': { id: 'contact', word: 'contact', heading: 'Contact', title: 'Contact · selimhan' },
 };
 
-/** Maps a URL path to a route. Trailing slashes and case are ignored; anything unknown is "lost". */
+const LOST: Route = {
+  id: 'lost',
+  word: 'lost',
+  heading: 'Not found',
+  title: 'Not found · selimhan',
+};
+
+/**
+ * Maps a URL path to a route. Trailing slashes and case are ignored; `/projects/<slug>` is a
+ * project page if the slug exists; anything else is "lost".
+ */
 export function routeFromPath(pathname: string): Route {
   const clean = '/' + pathname.toLowerCase().replace(/^\/+|\/+$/g, '');
-  return Object.values(ROUTES).find((r) => r.path === clean) ?? ROUTES.lost;
+  const page = PAGES[clean];
+  if (page) return page;
+
+  const slug = /^\/projects\/([a-z0-9-]+)$/.exec(clean)?.[1];
+  const project = FEATURED.find((p) => p.slug === slug);
+  if (project) {
+    return {
+      id: 'project',
+      slug: project.slug,
+      heading: project.name,
+      word: (project.word ?? project.name).toLowerCase(),
+      title: `${project.name} · selimhan`,
+    };
+  }
+  return LOST;
 }
 
 /**
@@ -34,9 +66,9 @@ export function startRouter(onRoute: (route: Route) => void): void {
     const link = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[data-route]');
     if (!link) return;
     e.preventDefault();
-    const route = routeFromPath(link.pathname);
-    if (link.pathname !== location.pathname) history.pushState(null, '', link.pathname);
-    onRoute(route);
+    if (link.pathname + link.search !== location.pathname + location.search)
+      history.pushState(null, '', link.pathname + location.search);
+    onRoute(routeFromPath(link.pathname));
   });
 
   addEventListener('popstate', () => {

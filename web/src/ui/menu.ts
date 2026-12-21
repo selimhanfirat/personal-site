@@ -1,6 +1,6 @@
-import { SSH_COMMAND } from '../content';
+import { SSH_COMMAND, TAGLINE } from '../content';
 import type { RouteId } from '../router';
-import { copyToClipboard } from './dom';
+import { copyToClipboard, h } from './dom';
 
 /**
  * The title-screen menu. Arrow keys move between items like a game menu; Enter follows them.
@@ -8,6 +8,10 @@ import { copyToClipboard } from './dom';
  */
 export function mountMenu(nav: HTMLElement): { setCurrent(id: RouteId): void } {
   const items = [...nav.querySelectorAll<HTMLElement>('a, button')];
+
+  const tagline = nav.querySelector<HTMLElement>('[data-tagline]');
+  if (tagline)
+    tagline.replaceChildren(...TAGLINE.flatMap((line, i) => (i ? [h('br'), line] : [line])));
 
   const ssh = nav.querySelector<HTMLButtonElement>('[data-ssh]');
   if (ssh) {
@@ -37,8 +41,9 @@ export function mountMenu(nav: HTMLElement): { setCurrent(id: RouteId): void } {
 
   return {
     setCurrent(id) {
+      const current = id === 'project' ? 'projects' : id;
       for (const el of items) {
-        if (el.dataset.route === id) el.setAttribute('aria-current', 'page');
+        if (el.dataset.route === current) el.setAttribute('aria-current', 'page');
         else el.removeAttribute('aria-current');
       }
     },

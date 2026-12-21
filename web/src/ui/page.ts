@@ -1,50 +1,150 @@
-import { ABOUT, CONTACT, PROJECTS, type Link } from '../content';
+import {
+  ABOUT,
+  CONTACT,
+  FEATURED,
+  SMALL,
+  TIMELINE,
+  type FeaturedProject,
+  type Link,
+  type SmallProject,
+  type TimelineEntry,
+} from '../content';
 import type { Route } from '../router';
 import { h } from './dom';
 
-function linkList(links: Link[]): HTMLElement {
+type Child = Node | string | null;
+
+/** "Java, Go and Docker" */
+function listText(items: readonly string[]): string {
+  if (items.length < 2) return items.join('');
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1] ?? ''}`;
+}
+
+/** External links open in a new tab; placeholders ('#') become plain "coming soon" text. */
+function link(l: Link): HTMLElement {
+  if (l.href === '#') return h('span', { class: 'soon' }, `${l.label} (coming soon)`);
+  const external = /^https?:/.test(l.href);
   return h(
-    'p',
-    { class: 'links' },
-    ...links.flatMap((l, i) => [i > 0 ? ' · ' : null, h('a', { href: l.href }, `[${l.label}]`)]),
+    'a',
+    external ? { href: l.href, target: '_blank', rel: 'noopener' } : { href: l.href },
+    l.label,
   );
 }
 
-function body(route: Route): Node[] {
+function routeLink(href: string, text: string): HTMLAnchorElement {
+  return h('a', { href, 'data-route': '' }, text);
+}
+
+// ── projects ──────────────────────────────────────────────────────────
+
+function row(name: Child, years: string, line: string, stack: readonly string[]): HTMLElement {
+  return h(
+    'li',
+    { class: 'row' },
+    h('h3', {}, name, ' ', h('span', { class: 'years' }, `(${years})`)),
+    h('p', {}, line),
+    h('p', { class: 'stack' }, stack.join(', ')),
+  );
+}
+
+const projectRow = (p: FeaturedProject): HTMLElement =>
+  row(routeLink(`/projects/${p.slug}`, p.name), p.years, p.oneLiner, p.stack);
+
+const smallRow = (p: SmallProject): HTMLElement =>
+  row(p.link ? link(p.link) : p.name, p.years, p.line, p.stack);
+
+function projectsIndex(): Child[] {
+  return [
+    h('ul', { class: 'rows' }, ...FEATURED.map(projectRow)),
+    h('h3', { class: 'section' }, 'Smaller things'),
+    h('ul', { class: 'rows' }, ...SMALL.map(smallRow)),
+  ];
+}
+
+function projectDetail(slug: string | undefined): Child[] {
+  const p = FEATURED.find((f) => f.slug === slug);
+  if (!p) return [];
+  return [
+    h('p', { class: 'context' }, `${p.context}, ${p.years}`),
+    h('p', { class: 'lead' }, p.summary),
+    h('h3', { class: 'section' }, 'What I did'),
+    h('ul', { class: 'points' }, ...p.points.map((pt) => h('li', {}, pt))),
+    h('p', { class: 'stack' }, `Built with ${listText(p.stack)}.`),
+    p.links.length ? h('p', { class: 'links' }, ...p.links.map(link)) : null,
+  ];
+}
+
+// ── about / contact ───────────────────────────────────────────────────
+
+function timelineRow(t: TimelineEntry): HTMLElement {
+  return h(
+    'li',
+    { class: 'row' },
+    h('h3', {}, t.role),
+    h(
+      'p',
+      { class: 'context' },
+      t.placeLink ? link({ label: t.place, href: t.placeLink }) : t.place,
+      `, ${t.years}`,
+    ),
+    h('p', {}, t.line),
+  );
+}
+
+function body(route: Route): Child[] {
   switch (route.id) {
     case 'projects':
-      return PROJECTS.map((p) =>
-        h(
-          'article',
-          { class: 'project' },
-          h('h3', {}, p.name),
-          h('p', { class: 'meta' }, `${p.stack} · ${p.year}`),
-          h('p', {}, p.blurb),
-          linkList(p.links),
-        ),
-      );
+      return projectsIndex();
+    case 'project':
+      return projectDetail(route.slug);
     case 'about':
-      return ABOUT.map((text) => h('p', {}, text));
-    case 'contact':
       return [
-        h(
-          'ul',
-          { class: 'plain' },
-          ...CONTACT.map((l) => h('li', {}, h('a', { href: l.href }, l.label))),
-        ),
+        ...ABOUT.map((text) => h('p', {}, text)),
+        h('h3', { class: 'section' }, 'So far'),
+        h('ul', { class: 'rows' }, ...TIMELINE.map(timelineRow)),
       ];
+    case 'contact':
+      return [h('ul', { class: 'plain' }, ...CONTACT.map((l) => h('li', {}, link(l))))];
     case 'lost':
       return [
-        h('p', {}, 'nothing here.'),
-        h('p', {}, h('a', { href: '/', 'data-route': '' }, '< back to the start')),
+        h('p', {}, 'There is nothing at this address.'),
+        h('p', {}, routeLink('/', 'Back to the start')),
       ];
     case 'home':
       return [];
   }
 }
 
+/**
+ * Where you are, as a clickable path: selimhan / projects / buddynet. Every part but the last
+ * links up. It stays at the top of the panel while you scroll.
+ */
+function path(route: Route): HTMLElement {
+  const parts: [string, string][] = [['selimhan', '/']];
+  if (route.id === 'project') parts.push(['projects', '/projects'], [route.slug ?? '', '']);
+  else parts.push([route.word, '']);
+
+  return h(
+    'nav',
+    { class: 'path', 'aria-label': 'you are here' },
+    ...parts.flatMap(([label, href], i) => {
+      const last = i === parts.length - 1;
+      const part = last ? h('span', { 'aria-current': 'page' }, label) : routeLink(href, label);
+      return i ? [h('span', { class: 'sep' }, ' / '), part] : [part];
+    }),
+  );
+}
+
 /** The readable content panel. Hidden on the home page, where the toy takes over. */
 export function mountPage(panel: HTMLElement): { show(route: Route): void } {
+  // Escape goes one level up the path, like `cd ..`.
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || panel.hidden) return;
+    if ((e.target as Element | null)?.closest('input, textarea, select')) return;
+    const up = panel.querySelectorAll<HTMLAnchorElement>('.path a');
+    up[up.length - 1]?.click();
+  });
+
   return {
     show(route) {
       if (route.id === 'home') {
@@ -52,7 +152,9 @@ export function mountPage(panel: HTMLElement): { show(route: Route): void } {
         panel.replaceChildren();
         return;
       }
-      panel.replaceChildren(h('h2', {}, route.word), ...body(route));
+      panel.replaceChildren(
+        h('div', { class: 'content' }, path(route), h('h2', {}, route.heading), ...body(route)),
+      );
       panel.hidden = false;
       panel.scrollTop = 0;
     },

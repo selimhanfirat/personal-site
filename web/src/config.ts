@@ -29,6 +29,8 @@ export interface Dials {
   fogFar: number;
   floor: boolean;
   floorTexture: boolean;
+  /** Unfiltered floor texture that sparkles in the distance. */
+  floorShimmer: boolean;
   floorColor: string;
   ambient: number;
   keyLight: number;
@@ -44,21 +46,19 @@ export interface Dials {
   vignette: number;
 }
 
-/** A colour scheme for the scene plus the ink/paper used by the HTML on top of it. */
+/** A colour scheme for the scene. */
 export interface Palette {
   letters: string;
   sky: string;
   floor: string;
-  ink: string;
-  paper: string;
 }
 
 export const PALETTES = {
-  dusk: { letters: '#2b1240', sky: '#8f86a6', floor: '#6a6080', ink: '#2b1240', paper: '#8f86a6' },
-  bone: { letters: '#161616', sky: '#d8d3c6', floor: '#aaa496', ink: '#161616', paper: '#d8d3c6' },
-  night: { letters: '#c9b8ff', sky: '#120c1c', floor: '#221a33', ink: '#c9b8ff', paper: '#120c1c' },
-  rust: { letters: '#2a0f06', sky: '#c98a5c', floor: '#7d4f36', ink: '#2a0f06', paper: '#c98a5c' },
-  day: { letters: '#ffffff', sky: '#4f93e3', floor: '#3c9a2c', ink: '#0b2a5a', paper: '#bcd8f5' },
+  day: { letters: '#ffffff', sky: '#4f93e3', floor: '#3c9a2c' },
+  dusk: { letters: '#2b1240', sky: '#8f86a6', floor: '#6a6080' },
+  bone: { letters: '#161616', sky: '#d8d3c6', floor: '#aaa496' },
+  night: { letters: '#c9b8ff', sky: '#120c1c', floor: '#221a33' },
+  rust: { letters: '#2a0f06', sky: '#c98a5c', floor: '#7d4f36' },
 } as const satisfies Record<string, Palette>;
 export type PaletteName = keyof typeof PALETTES;
 
@@ -79,18 +79,19 @@ export const DIAL_DEFAULTS: Readonly<Dials> = {
   fogFar: 900,
   floor: true,
   floorTexture: true,
+  floorShimmer: false,
   floorColor: PALETTES.day.floor,
   ambient: 1.6,
   keyLight: 1.3,
   keyAzimuth: 153,
   keyElevation: 36,
   flicker: false,
-  resolution: 200,
+  resolution: 440,
   smooth: false,
   wobble: true,
   wobbleAmount: 1,
-  dither: true,
-  colorLevels: 20,
+  dither: false,
+  colorLevels: 64,
   vignette: 0,
 };
 

@@ -64,9 +64,10 @@ export class Stage {
     });
 
     this.scene.add(this.word.object);
-    addEventListener('resize', () => {
+    // The canvas's CSS size can change without the window resizing (layouts, route changes).
+    new ResizeObserver(() => {
       this.resize();
-    });
+    }).observe(canvas);
   }
 
   /** Pushes the current `dials` into the scene. Cheap; call after any change. */
@@ -94,10 +95,16 @@ export class Stage {
     requestAnimationFrame(this.frame);
   }
 
+  /**
+   * Sizes the render target to the canvas. `dials.resolution` is the pixel count for a full
+   * window height, so a smaller canvas keeps the same chunky pixel size.
+   */
   private resize(): void {
     this.resolution = this.dials.resolution;
-    const h = Math.round(this.resolution);
-    const w = Math.max(1, Math.round((h * innerWidth) / innerHeight));
+    const cssW = this.canvas.clientWidth || innerWidth;
+    const cssH = this.canvas.clientHeight || innerHeight;
+    const h = Math.max(1, Math.round((this.resolution * cssH) / innerHeight));
+    const w = Math.max(1, Math.round((h * cssW) / cssH));
     this.renderer.setSize(w, h, false);
     this.target.setSize(w, h);
     vertexSnap.uSnapRes.value.set(w, h);
@@ -105,9 +112,14 @@ export class Stage {
     this.updateLens();
   }
 
-  /** On narrow screens, widen the lens so the word still fits side to side. */
+  /**
+   * On narrow canvases (phones, the split layout), widen the lens so the word still fits side to
+   * side. The near end of the word is closer to the camera, so portrait shapes need extra width.
+   */
   private updateLens(): void {
-    const halfH = MathUtils.degToRad(CAMERA.minHorizontalFov) / 2;
+    const aspect = this.camera.aspect;
+    const minH = Math.min(110, CAMERA.minHorizontalFov + Math.max(0, 1 - aspect) * 50);
+    const halfH = MathUtils.degToRad(minH) / 2;
     const vFovForH = MathUtils.radToDeg(2 * Math.atan(Math.tan(halfH) / this.camera.aspect));
     this.camera.fov = Math.max(this.dials.fov, vFovForH);
     this.camera.updateProjectionMatrix();

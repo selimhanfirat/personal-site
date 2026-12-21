@@ -6,14 +6,7 @@ type NumericToyKey = {
   [K in keyof ToyState]: ToyState[K] extends number ? K : never;
 }[keyof ToyState];
 
-/** Sets the HTML ink/paper colours (menu, panels) from a named palette. */
-function setUiColors(name: PaletteName): void {
-  const root = document.documentElement.style;
-  root.setProperty('--ink', PALETTES[name].ink);
-  root.setProperty('--paper', PALETTES[name].paper);
-}
-
-/** Sets the scene colours and the HTML ink/paper from a named palette. */
+/** Sets the scene colours from a named palette. */
 export function applyPalette(stage: Stage, name: PaletteName): void {
   const p = PALETTES[name];
   stage.toy.palette = name;
@@ -23,7 +16,6 @@ export function applyPalette(stage: Stage, name: PaletteName): void {
     fogColor: p.sky,
     floorColor: p.floor,
   });
-  setUiColors(name);
   stage.applyDials();
 }
 
@@ -93,7 +85,6 @@ export function mountToy(
     onDialsChanged();
   });
 
-  setUiColors(toy.palette);
   sync();
 
   return {

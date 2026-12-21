@@ -38,6 +38,7 @@ export function mountDevPanel(stage: Stage): DevPanel {
   world.add(d, 'fogFar', 1, 5000, 1).name('fog solid at');
   world.add(d, 'floor');
   world.add(d, 'floorTexture').name('floor texture');
+  world.add(d, 'floorShimmer').name('floor shimmer');
   world.addColor(d, 'floorColor').name('floor colour');
 
   const light = gui.addFolder('light');

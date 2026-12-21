@@ -16,6 +16,7 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test"
   },
   "dependencies": {
+    "@fontsource/b612": "^5.3.1",
     "lil-gui": "^0.21.0",
     "three": "^0.188.0"
   },
