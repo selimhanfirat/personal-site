@@ -1,0 +1,46 @@
+import { SSH_COMMAND } from '../content';
+import type { RouteId } from '../router';
+import { copyToClipboard } from './dom';
+
+/**
+ * The title-screen menu. Arrow keys move between items like a game menu; Enter follows them.
+ * The ssh item copies the command instead of navigating.
+ */
+export function mountMenu(nav: HTMLElement): { setCurrent(id: RouteId): void } {
+  const items = [...nav.querySelectorAll<HTMLElement>('a, button')];
+
+  const ssh = nav.querySelector<HTMLButtonElement>('[data-ssh]');
+  if (ssh) {
+    ssh.textContent = SSH_COMMAND;
+    ssh.addEventListener('click', () => {
+      copyToClipboard(SSH_COMMAND);
+      ssh.textContent = 'copied ✓';
+      setTimeout(() => {
+        ssh.textContent = SSH_COMMAND;
+      }, 1200);
+    });
+  }
+
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    if (e.target instanceof HTMLInputElement) return;
+    const active = document.activeElement;
+    const at = items.findIndex((el) => el === active);
+    const step = e.key === 'ArrowDown' ? 1 : -1;
+    const next = at === -1 ? (step === 1 ? 0 : items.length - 1) : at + step;
+    const target = items[(next + items.length) % items.length];
+    if (target) {
+      e.preventDefault();
+      target.focus();
+    }
+  });
+
+  return {
+    setCurrent(id) {
+      for (const el of items) {
+        if (el.dataset.route === id) el.setAttribute('aria-current', 'page');
+        else el.removeAttribute('aria-current');
+      }
+    },
+  };
+}

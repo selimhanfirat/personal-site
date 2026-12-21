@@ -1,0 +1,241 @@
+/* --ink / --paper are set from the active palette (see ui/toy.ts) */
+:root {
+  --ink: #0b2a5a;
+  --paper: #bcd8f5;
+  --gap: 16px;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+body {
+  font:
+    13px/1.55 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ── the 3D scene ─────────────────────────────────────────────────── */
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  image-rendering: pixelated;
+  cursor: grab;
+  touch-action: none;
+}
+#stage:active {
+  cursor: grabbing;
+}
+
+/* every piece of UI sits in one of these */
+.box {
+  position: fixed;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--paper) 84%, transparent);
+  border: 1px solid var(--ink);
+  padding: 10px 12px;
+}
+
+/* ── menu ─────────────────────────────────────────────────────────── */
+#menu {
+  left: var(--gap);
+  top: var(--gap);
+  min-width: 250px;
+  padding: 16px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  font-size: 17px;
+  line-height: 1.7;
+}
+#menu a,
+#menu button {
+  position: relative;
+  padding: 0 0 0 1.6ch;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+#menu .name {
+  padding-left: 0;
+  margin-bottom: 8px;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+}
+#menu a:not(.name):is(:hover, :focus-visible, [aria-current='page'])::before,
+#menu button:is(:hover, :focus-visible)::before {
+  content: '>';
+  position: absolute;
+  left: 0;
+}
+#menu :focus-visible {
+  outline: none;
+}
+
+/* ── content panel ────────────────────────────────────────────────── */
+#page {
+  top: var(--gap);
+  right: var(--gap);
+  bottom: var(--gap);
+  width: min(460px, calc(100vw - 2 * var(--gap)));
+  overflow-y: auto;
+  scrollbar-color: var(--ink) transparent;
+  scrollbar-width: thin;
+  padding: 14px 18px;
+}
+#page h2 {
+  margin: 0 0 14px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+#page h3 {
+  margin: 0;
+  font-size: 13px;
+}
+#page p {
+  margin: 0 0 10px;
+}
+#page .project {
+  padding: 12px 0;
+  border-top: 1px dashed var(--ink);
+}
+#page .meta,
+#page .links {
+  opacity: 0.75;
+}
+#page .links a {
+  text-decoration: none;
+}
+#page .links a:hover {
+  text-decoration: underline;
+}
+#page ul.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── "play with it" ───────────────────────────────────────────────── */
+#toy {
+  right: var(--gap);
+  bottom: var(--gap);
+  width: 260px;
+}
+#toy .group {
+  margin-top: 10px;
+}
+#toy .group:first-child {
+  margin-top: 0;
+}
+#toy .row {
+  display: grid;
+  grid-template-columns: 5ch 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+#toy .label {
+  opacity: 0.7;
+}
+#toy input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--ink);
+}
+#toy input[type='checkbox'] {
+  accent-color: var(--ink);
+}
+#toy label {
+  cursor: pointer;
+}
+#toy .swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+#toy .swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  cursor: pointer;
+  border: 1px solid var(--ink);
+  background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%);
+}
+#toy .swatch[aria-pressed='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+#toy input[type='color'] {
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  background: none;
+  cursor: pointer;
+}
+#toy .actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+#toy button.text {
+  border: 1px solid var(--ink);
+  background: none;
+  padding: 1px 8px;
+  cursor: pointer;
+}
+
+/* ── hint ─────────────────────────────────────────────────────────── */
+#hint {
+  left: var(--gap);
+  bottom: var(--gap);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 1s;
+}
+#hint.gone {
+  opacity: 0;
+}
+
+/* ── small screens ────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  #toy {
+    display: none;
+  }
+  #page {
+    top: 220px;
+    width: auto;
+    left: var(--gap);
+  }
+  #hint {
+    display: none;
+  }
+}

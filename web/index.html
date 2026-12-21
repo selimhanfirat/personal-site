@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="selimhan: projects, about, contact." />
+    <title>selimhan</title>
+  </head>
+  <body>
+    <canvas id="stage" aria-label="a huge 3D word, slowly spinning in fog"></canvas>
+
+    <nav id="menu" class="box" aria-label="main">
+      <a href="/" data-route="home" class="name">selimhan</a>
+      <a href="/projects" data-route="projects">projects</a>
+      <a href="/about" data-route="about">about</a>
+      <a href="/contact" data-route="contact">contact</a>
+      <button type="button" data-ssh>ssh</button>
+    </nav>
+
+    <section id="page" class="box" aria-live="polite" hidden></section>
+
+    <div id="toy" class="box">
+      <div class="group">
+        <div class="label">move</div>
+        <label class="row"
+          ><span>x</span><input type="range" data-k="x" min="-600" max="600" step="1"
+        /></label>
+        <label class="row"
+          ><span>y</span><input type="range" data-k="y" min="-100" max="400" step="1"
+        /></label>
+        <label class="row"
+          ><span>z</span><input type="range" data-k="z" min="-1200" max="300" step="1"
+        /></label>
+      </div>
+
+      <div class="group">
+        <div class="label">rotate</div>
+        <label class="row"
+          ><span>turn</span><input type="range" data-k="turn" min="-180" max="180" step="1"
+        /></label>
+        <label class="row"
+          ><span>tip</span><input type="range" data-k="tip" min="-90" max="90" step="1"
+        /></label>
+        <label class="row"
+          ><span>roll</span><input type="range" data-k="roll" min="-180" max="180" step="1"
+        /></label>
+      </div>
+
+      <div class="group">
+        <label><input type="checkbox" data-spin /> spin</label>
+        <label class="row"
+          ><span>speed</span><input type="range" data-k="spinSpeed" min="0" max="4" step="0.01"
+        /></label>
+      </div>
+
+      <div class="group">
+        <div class="label">colour</div>
+        <div class="swatches" data-swatches>
+          <input type="color" data-letter-colour title="letter colour" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="text" data-reset>reset</button>
+        <span class="label">dbl-click: reset view</span>
+      </div>
+    </div>
+
+    <div id="hint" class="box">drag to look around · scroll to zoom · right-drag to pan</div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
