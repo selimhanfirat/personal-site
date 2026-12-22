@@ -263,5 +263,4 @@ export const CONTACT: Link[] = [
   { label: 'contact@selimhan.dev', href: 'mailto:contact@selimhan.dev' },
   { label: 'GitHub', href: 'https://github.com/selimhanfirat' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/selimhanfirat/' },
-  { label: 'CV (PDF)', href: '#' },
 ];
