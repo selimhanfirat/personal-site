@@ -1,12 +1,12 @@
-# Runs the site on the homelab. It listens on 127.0.0.1:8090 only, so nothing on the network can
+# Runs the site on the homelab. It listens on 127.0.0.1:2005 only, so nothing on the network can
 # reach it directly; the Cloudflare Tunnel already installed on the server forwards selimhan.dev to
-# http://localhost:8090. Change the first 8090 if that port is taken.
+# http://localhost:2005. Change the 2005 if that port is taken.
 services:
   site:
     image: ghcr.io/selimhanfirat/personal-site:latest
     restart: unless-stopped
     ports:
-      - '127.0.0.1:8090:8080'
+      - '127.0.0.1:2005:8080'
     read_only: true
     tmpfs: [/config, /data]
     cap_drop: [ALL]
