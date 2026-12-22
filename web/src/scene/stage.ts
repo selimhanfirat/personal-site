@@ -9,12 +9,12 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CAMERA, type Dials, type ToyState } from '../config';
+import { floorClearance } from './clearance';
 import { PostPass } from './post';
 import { vertexSnap } from './snap';
 import { Word } from './word';
 import { World } from './world';
 
-const FLOOR_CLEARANCE = 1.5;
 const SINK_MARGIN = 20;
 
 /**
@@ -150,7 +150,8 @@ export class Stage {
     );
 
     this.controls.update();
-    if (this.camera.position.y < FLOOR_CLEARANCE) this.camera.position.y = FLOOR_CLEARANCE;
+    const minY = floorClearance(this.camera.near, this.camera.fov);
+    if (this.camera.position.y < minY) this.camera.position.y = minY;
     if (this.dials.tilt) this.camera.rotateZ(MathUtils.degToRad(-this.dials.tilt));
 
     this.world.update(now / 1000, this.dials.flicker);
