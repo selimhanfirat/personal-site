@@ -5,7 +5,7 @@ drawn at a deliberately low resolution so every edge stays crunchy. Each page sw
 can orbit the camera and move, turn and spin the word yourself.
 
 TypeScript and three.js, no UI framework. The effects below are a few small shader patches and a
-post pass, not a game engine.
+post pass.
 
 ## How it renders
 
