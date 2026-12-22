@@ -1,4 +1,4 @@
-import { FEATURED } from './content';
+import { FEATURED, PAGE_DESCRIPTIONS, SITE } from './content';
 
 export type RouteId = 'home' | 'projects' | 'project' | 'about' | 'contact' | 'lost';
 
@@ -8,29 +8,62 @@ export interface Route {
   word: string;
   /** The page's heading in the content panel. */
   heading: string;
+  /** The browser tab and search-result title. */
   title: string;
+  /** The search-result and link-preview description. */
+  description: string;
   /** For `project` routes: which project (FEATURED[].slug). */
   slug?: string;
 }
 
+const titled = (page: string): string => `${page} · ${SITE.name}`;
+
 const PAGES: Record<string, Route> = {
-  '/': { id: 'home', word: 'selimhan', heading: 'selimhan', title: 'selimhan' },
+  '/': {
+    id: 'home',
+    word: 'selimhan',
+    heading: SITE.name,
+    title: `${SITE.name} · CS student and developer`,
+    description: SITE.description,
+  },
   '/projects': {
     id: 'projects',
     word: 'projects',
     heading: 'Projects',
-    title: 'Projects · selimhan',
+    title: titled('Projects'),
+    description: PAGE_DESCRIPTIONS.projects,
   },
-  '/about': { id: 'about', word: 'about', heading: 'About', title: 'About · selimhan' },
-  '/contact': { id: 'contact', word: 'contact', heading: 'Contact', title: 'Contact · selimhan' },
+  '/about': {
+    id: 'about',
+    word: 'about',
+    heading: 'About',
+    title: titled('About'),
+    description: PAGE_DESCRIPTIONS.about,
+  },
+  '/contact': {
+    id: 'contact',
+    word: 'contact',
+    heading: 'Contact',
+    title: titled('Contact'),
+    description: PAGE_DESCRIPTIONS.contact,
+  },
 };
 
 const LOST: Route = {
   id: 'lost',
   word: 'lost',
   heading: 'Not found',
-  title: 'Not found · selimhan',
+  title: titled('Not found'),
+  description: 'There is nothing at this address.',
 };
+
+/** Every real page's path, for the sitemap and the build-time HTML. */
+export function sitePaths(): string[] {
+  return [...Object.keys(PAGES), ...FEATURED.map((p) => `/projects/${p.slug}`)];
+}
+
+/** The route shown for addresses that don't exist (served as 404.html). */
+export const LOST_ROUTE = LOST;
 
 /**
  * Maps a URL path to a route. Trailing slashes and case are ignored; `/projects/<slug>` is a
@@ -49,7 +82,8 @@ export function routeFromPath(pathname: string): Route {
       slug: project.slug,
       heading: project.name,
       word: (project.word ?? project.name).toLowerCase(),
-      title: `${project.name} · selimhan`,
+      title: titled(project.name),
+      description: `${project.oneLiner} ${project.name}, by ${SITE.name}.`,
     };
   }
   return LOST;

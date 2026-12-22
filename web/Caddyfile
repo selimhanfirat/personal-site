@@ -15,12 +15,19 @@
 		-Server
 	}
 	# Vite puts a content hash in every asset file name, so they can be cached forever.
+	# Everything else (pages, images) is revalidated, so new deploys show up at once.
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
-	@html path / /index.html
-	header @html Cache-Control "no-cache"
+	@other not path /assets/*
+	header @other Cache-Control "no-cache"
 
-	# The site routes in the browser: any path that isn't a file gets index.html.
-	try_files {path} /index.html
+	# Every page is a real file (scripts/prerender.js writes /about/index.html and so on).
+	try_files {path} {path}/index.html
 	file_server
+
+	# Anything else is a real 404, showing the site's "lost" page.
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
 }

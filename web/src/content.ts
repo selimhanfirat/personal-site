@@ -56,6 +56,38 @@ export interface TimelineEntry {
   line: string;
 }
 
+/**
+ * Who the site is about, for page titles, search engines and link previews. `nameAscii` is the
+ * spelling without the Turkish dotless ı, so searches typed either way find the site.
+ */
+export const SITE = {
+  name: 'Selimhan Fırat',
+  nameAscii: 'Selimhan Firat',
+  givenName: 'Selimhan',
+  familyName: 'Fırat',
+  url: 'https://selimhan.dev',
+  // For search engines' structured data (who, where, what), never shown on the page as such.
+  jobTitle: 'Software developer (working student)',
+  employer: { name: 'Ampelmann', url: 'https://www.ampelmann.nl' },
+  university: {
+    name: 'TU Delft',
+    alternateName: 'Delft University of Technology',
+    url: 'https://www.tudelft.nl',
+  },
+  /** The home page's description in search results and link previews (aim for under ~160 characters). */
+  description:
+    'Selimhan Fırat: computer science student at TU Delft and part-time R&D developer at Ampelmann. Distributed systems, 3D web apps, simulation and reinforcement learning.',
+};
+
+/** Search-result descriptions for the other pages. Project pages use their one-liner. */
+export const PAGE_DESCRIPTIONS = {
+  projects:
+    'Projects by Selimhan Fırat: BuddyNet, Rotterdam Urban Lab, Ampelmann, a homelab, and smaller experiments.',
+  about:
+    'Selimhan Fırat is a computer science student at TU Delft, with a minor in spatial computing, and a part-time R&D developer at Ampelmann.',
+  contact: 'How to reach Selimhan Fırat: email, GitHub and LinkedIn.',
+};
+
 /** Two short lines under the name in the menu. */
 export const TAGLINE = ['CS student, TU Delft', 'Developer, Ampelmann'];
 
@@ -238,7 +270,7 @@ export const SMALL: SmallProject[] = [
 ];
 
 export const ABOUT: string[] = [
-  "I'm a computer science student at TU Delft, with a minor in spatial computing at the architecture faculty.",
+  "I'm Selimhan Fırat, a computer science student at TU Delft with a minor in spatial computing at the architecture faculty.",
   'Next to that I work part-time as a developer in R&D at Ampelmann, on software around offshore engineering calculations. Most people I work with are engineers rather than developers, so a big part of the job is turning unclear requirements into code they can trust, and explaining why it works the way it does.',
   "I like connecting things that don't usually meet: software and engineering, simulations and cities, a laptop in a cupboard and a distributed systems project. When something breaks, I want to know why.",
 ];
