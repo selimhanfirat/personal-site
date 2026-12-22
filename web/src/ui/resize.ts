@@ -38,14 +38,12 @@ export function mountResizer(handle: HTMLElement): void {
     share = clamp((innerWidth - e.clientX) / innerWidth);
     apply();
   });
-  const end = (e: PointerEvent): void => {
-    if (!handle.hasPointerCapture(e.pointerId)) return;
-    handle.releasePointerCapture(e.pointerId);
+  // Fires after pointerup/pointercancel and also when capture is lost any other way (window
+  // loses focus, element changes), so the drag can never get stuck on.
+  handle.addEventListener('lostpointercapture', () => {
     document.body.classList.remove('resizing');
     save(share);
-  };
-  handle.addEventListener('pointerup', end);
-  handle.addEventListener('pointercancel', end);
+  });
   handle.addEventListener('dblclick', () => {
     set(0.5);
   });

@@ -89,7 +89,7 @@ export const FEATURED: FeaturedProject[] = [
         height: 1289,
       },
       {
-        src: '/projects/buddynet/installer.png',
+        src: '/projects/buddynet/installer.webp',
         alt: 'A terminal screen of the Go installer: registry state, a table of four connected nodes, and a menu of actions.',
         caption:
           'The Go terminal installer I built, managing the registry container and listing the nodes that have joined (example data).',
@@ -97,7 +97,7 @@ export const FEATURED: FeaturedProject[] = [
         height: 1003,
       },
       {
-        src: '/projects/buddynet/job-builder.png',
+        src: '/projects/buddynet/job-builder.webp',
         alt: 'The job builder in the tray app: a selected CSV file with its columns, three pipeline steps, and a dispatch button.',
         caption:
           'Building a query: pick a CSV, stack filter, select and aggregate steps, then send it to the cluster.',

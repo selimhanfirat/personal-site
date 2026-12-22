@@ -67,7 +67,7 @@ function projectsIndex(): Child[] {
   ];
 }
 
-function figure(f: Figure): HTMLElement {
+function figure(f: Figure, eager = false): HTMLElement {
   return h(
     'figure',
     {},
@@ -79,7 +79,7 @@ function figure(f: Figure): HTMLElement {
         alt: f.alt,
         width: String(f.width),
         height: String(f.height),
-        loading: 'lazy',
+        loading: eager ? 'eager' : 'lazy',
         decoding: 'async',
       }),
     ),
@@ -94,10 +94,10 @@ function projectDetail(slug: string | undefined): Child[] {
   return [
     h('p', { class: 'context' }, `${p.context}, ${p.years}`),
     h('p', { class: 'lead' }, p.summary),
-    first ? figure(first) : null,
+    first ? figure(first, true) : null,
     h('h3', { class: 'section' }, 'What I did'),
     h('ul', { class: 'points' }, ...p.points.map((pt) => h('li', {}, pt))),
-    ...rest.map(figure),
+    ...rest.map((f) => figure(f)),
     p.outcome ? h('p', { class: 'outcome' }, h('strong', {}, 'Outcome: '), p.outcome) : null,
     h('p', { class: 'stack' }, `${p.stackLabel ?? 'Built with'} ${listText(p.stack)}.`),
     p.links.length ? h('p', { class: 'links' }, ...p.links.map(link)) : null,
@@ -167,11 +167,18 @@ function path(route: Route): HTMLElement {
   );
 }
 
-/** The readable content panel. Hidden on the home page, where the toy takes over. */
+/** How long the panel takes to slide out (matches `--slide` in style.css). */
+export const SLIDE_MS = 450;
+
+/**
+ * The readable content panel. On the home page it slides away (CSS, keyed on the body's
+ * data-route) and is made inert; its content is cleared once it is out of sight.
+ */
 export function mountPage(panel: HTMLElement): { show(route: Route): void } {
+  let clearTimer = 0;
   // Escape goes one level up the path, like `cd ..`.
   addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || panel.hidden) return;
+    if (e.key !== 'Escape' || panel.inert) return;
     if ((e.target as Element | null)?.closest('input, textarea, select')) return;
     const up = panel.querySelectorAll<HTMLAnchorElement>('.path a');
     up[up.length - 1]?.click();
@@ -179,16 +186,22 @@ export function mountPage(panel: HTMLElement): { show(route: Route): void } {
 
   return {
     show(route) {
+      clearTimeout(clearTimer);
       if (route.id === 'home') {
-        panel.hidden = true;
-        panel.replaceChildren();
+        panel.inert = true;
+        clearTimer = window.setTimeout(() => {
+          panel.replaceChildren();
+        }, SLIDE_MS);
         return;
       }
-      panel.replaceChildren(
-        h('div', { class: 'content' }, path(route), h('h2', {}, route.heading), ...body(route)),
-      );
-      panel.hidden = false;
+      // If focus was on a link inside the old content, it would drop to <body> when that content
+      // is replaced: move it to the new heading instead.
+      const hadFocus = panel.contains(document.activeElement);
+      const heading = h('h2', { tabindex: '-1' }, route.heading);
+      panel.replaceChildren(h('div', { class: 'content' }, path(route), heading, ...body(route)));
+      panel.inert = false;
       panel.scrollTop = 0;
+      if (hadFocus) heading.focus({ preventScroll: true });
     },
   };
 }

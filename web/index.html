@@ -18,7 +18,7 @@
       <button type="button" data-ssh>ssh</button>
     </nav>
 
-    <section id="page" class="box" aria-live="polite" hidden></section>
+    <section id="page" class="box" inert></section>
     <div
       id="resize"
       role="separator"
@@ -31,7 +31,7 @@
     ></div>
 
     <details id="toy" class="box">
-      <summary>move</summary>
+      <summary>edit</summary>
       <div class="group">
         <div class="label">position</div>
         <label class="row"
@@ -67,9 +67,11 @@
 
       <div class="group">
         <div class="label">colour</div>
-        <div class="swatches" data-swatches>
-          <input type="color" data-letter-colour title="letter colour" />
-        </div>
+        <label class="row"
+          ><span>hue</span><input type="range" data-k="hue" min="0" max="359" step="1"
+        /></label>
+        <div class="hue-strip" data-hue-strip aria-hidden="true"></div>
+        <label><input type="checkbox" data-dark /> dark</label>
       </div>
 
       <div class="actions">

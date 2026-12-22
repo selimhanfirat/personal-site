@@ -1,4 +1,4 @@
-/* One look everywhere: B612 on paper boxes over the scene. The palette only colours the scene. */
+/* One look everywhere: B612 on paper boxes over the scene. The colour dial only colours the scene. */
 :root {
   --font: 'B612', system-ui, sans-serif;
   --bg: #fdfcf8;
@@ -10,6 +10,8 @@
   --gap: 16px;
   /* width of the page next to the scene; set by dragging its edge (ui/resize.ts) */
   --page-w: 50vw;
+  /* home <-> page: the scene narrows while the page slides in (ui/page.ts waits this long) */
+  --slide: 450ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 html,
@@ -158,6 +160,9 @@ button {
   color: var(--link);
   text-underline-offset: 0.15em;
 }
+#page h2:focus {
+  outline: none;
+}
 #page h2 {
   margin: 0 0 20px;
   font-size: 24px;
@@ -237,7 +242,7 @@ button {
 }
 
 /* split: the scene keeps the left half, the page takes the right half */
-@media (min-width: 641px) {
+@media (width > 640px) {
   body:not([data-route='home']) #stage {
     width: calc(100vw - var(--page-w));
   }
@@ -250,7 +255,38 @@ button {
   }
 }
 
-/* the drag handle on the page's left edge: invisible until hovered */
+/* ── home <-> page: the page slides in while the scene shrinks ─────── */
+/* On home (and before the router runs) the page waits just off screen. */
+body[data-route='home'] #page,
+body:not([data-route]) #page {
+  transform: translateX(100%);
+  visibility: hidden;
+}
+/* Transitions run only during the switch (main.ts sets .sliding), so opening a page by URL,
+   resizing the window or dragging the page edge never animates. */
+body.sliding #stage {
+  transition:
+    width var(--slide),
+    height var(--slide);
+}
+body.sliding #page {
+  transition:
+    transform var(--slide),
+    visibility 0s;
+}
+body.sliding[data-route='home'] #page {
+  transition:
+    transform var(--slide),
+    visibility 0s var(--slide);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.sliding #stage,
+  body.sliding #page {
+    transition: none !important;
+  }
+}
+
+/* the drag handle on the page's left edge: a small grip; the full line shows on hover */
 #resize {
   position: fixed;
   top: 0;
@@ -265,8 +301,37 @@ button {
 #resize::after {
   content: '';
   position: absolute;
-  inset: 0 4px;
+  inset: 0 5px;
   transition: background 0.15s;
+}
+/* the grip: a small tab with two lines, always visible, so the edge reads as draggable */
+#resize::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 11px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background:
+    linear-gradient(
+      to right,
+      transparent 3px,
+      var(--fg) 3px 4px,
+      transparent 4px 5px,
+      var(--fg) 5px 6px,
+      transparent 6px
+    ),
+    var(--bg);
+  transition: height 0.15s;
+}
+#resize:hover::before,
+body.resizing #resize::before {
+  height: 64px;
 }
 #resize:hover::after,
 #resize:focus-visible::after,
@@ -276,8 +341,13 @@ body.resizing #resize::after {
 #resize:focus-visible {
   outline: none;
 }
+/* hidden on home (main.ts also makes it inert there); fades in after the page has slid in */
 body[data-route='home'] #resize {
-  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+body.sliding:not([data-route='home']) #resize {
+  transition: opacity 0.2s var(--slide);
 }
 body.resizing {
   cursor: col-resize;
@@ -291,6 +361,8 @@ body.resizing {
 }
 #toy[open] {
   width: 260px;
+  max-height: calc(100dvh - 2 * var(--gap));
+  overflow-y: auto;
 }
 #toy summary {
   cursor: pointer;
@@ -329,37 +401,16 @@ body.resizing {
 #toy label {
   cursor: pointer;
 }
-#toy .swatches {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-}
-#toy .swatch {
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  cursor: pointer;
-  border: 1px solid var(--line);
-  background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%);
-}
-#toy .swatch[aria-pressed='true'] {
-  outline: 2px solid var(--line);
-  outline-offset: 1px;
-}
-#toy input[type='color'] {
-  width: 22px;
-  height: 20px;
-  padding: 0;
-  border: 1px solid var(--line);
-  background: none;
-  cursor: pointer;
-}
 #toy .actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: 10px;
+}
+#toy .hue-strip {
+  height: 6px;
+  margin: 2px 0 8px calc(5ch + 8px);
+  border: 1px solid var(--line);
 }
 #toy button.text {
   border: 1px solid var(--line);
@@ -381,7 +432,7 @@ body.resizing {
 }
 
 /* ── small screens: a compact menu bar, the word in a strip under it, the page below ── */
-@media (max-width: 640px) {
+@media (width <= 640px) {
   #menu {
     top: 0;
     right: 0;
@@ -438,6 +489,12 @@ body.resizing {
   }
   #page h2 {
     font-size: 21px;
+  }
+
+  /* the page comes up from below instead of from the side */
+  body[data-route='home'] #page,
+  body:not([data-route]) #page {
+    transform: translateY(100%);
   }
 
   #toy[open] {

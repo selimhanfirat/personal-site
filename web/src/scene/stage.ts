@@ -105,11 +105,17 @@ export class Stage {
     const cssH = this.canvas.clientHeight || innerHeight;
     const h = Math.max(1, Math.round((this.resolution * cssH) / innerHeight));
     const w = Math.max(1, Math.round((h * cssW) / cssH));
+    // The observer fires on every CSS size change (each frame of the slide, a drag); setting the
+    // same size again would still clear and reallocate the buffers.
+    if (w === this.target.width && h === this.target.height) return;
     this.renderer.setSize(w, h, false);
     this.target.setSize(w, h);
     vertexSnap.uSnapRes.value.set(w, h);
     this.camera.aspect = w / h;
     this.updateLens();
+    // Resizing wipes the canvas. Redraw now, before the browser paints, or a resize (like the
+    // home <-> page slide) shows a blank frame.
+    this.draw();
   }
 
   /**
@@ -148,10 +154,13 @@ export class Stage {
     if (this.dials.tilt) this.camera.rotateZ(MathUtils.degToRad(-this.dials.tilt));
 
     this.world.update(now / 1000, this.dials.flicker);
+    this.draw();
+  };
 
+  private draw(): void {
     this.renderer.setRenderTarget(this.target);
     this.renderer.render(this.scene, this.camera);
     this.renderer.setRenderTarget(null);
     this.renderer.render(this.post.scene, this.post.camera);
-  };
+  }
 }

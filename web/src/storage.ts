@@ -27,9 +27,14 @@ export function loadDials(): Dials {
   }
 }
 
+/** Owned by the colour dial in the edit box (saved separately by ui/toy.ts), so never saved here. */
+const DIAL_OWNED = ['skyColor', 'fogColor', 'floorColor'] as const;
+
 export function saveDials(dials: Dials): void {
+  const saved: Partial<Dials> = { ...dials };
+  for (const key of DIAL_OWNED) delete saved[key];
   try {
-    localStorage.setItem(KEY, JSON.stringify(dials));
+    localStorage.setItem(KEY, JSON.stringify(saved));
   } catch {
     // storage full or disabled: tuning just won't survive a reload
   }

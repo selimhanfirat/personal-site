@@ -28,6 +28,11 @@ export function mountMenu(nav: HTMLElement): { setCurrent(id: RouteId): void } {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     if (e.target instanceof HTMLInputElement) return;
     const active = document.activeElement;
+    // Only steer focus from inside the menu, or on home with nothing focused; elsewhere the
+    // arrows keep scrolling the page.
+    const inMenu = active instanceof Node && nav.contains(active);
+    const idleHome = document.body.dataset.route === 'home' && active === document.body;
+    if (!inMenu && !idleHome) return;
     const at = items.findIndex((el) => el === active);
     const step = e.key === 'ArrowDown' ? 1 : -1;
     const next = at === -1 ? (step === 1 ? 0 : items.length - 1) : at + step;

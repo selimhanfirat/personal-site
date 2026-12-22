@@ -46,21 +46,8 @@ export interface Dials {
   vignette: number;
 }
 
-/** A colour scheme for the scene. */
-interface Palette {
-  letters: string;
-  sky: string;
-  floor: string;
-}
-
-export const PALETTES = {
-  day: { letters: '#ffffff', sky: '#4f93e3', floor: '#3c9a2c' },
-  dusk: { letters: '#2b1240', sky: '#8f86a6', floor: '#6a6080' },
-  bone: { letters: '#161616', sky: '#d8d3c6', floor: '#aaa496' },
-  night: { letters: '#c9b8ff', sky: '#120c1c', floor: '#221a33' },
-  rust: { letters: '#2a0f06', sky: '#c98a5c', floor: '#7d4f36' },
-} as const satisfies Record<string, Palette>;
-export type PaletteName = keyof typeof PALETTES;
+/** The scene's base colours. The colour dial (src/colour.ts) turns sky and floor from here. */
+export const SCENE_COLOURS = { letters: '#ffffff', sky: '#4f93e3', floor: '#3c9a2c' } as const;
 
 export const DIAL_DEFAULTS: Readonly<Dials> = {
   font: 'helvetiker_bold',
@@ -69,18 +56,18 @@ export const DIAL_DEFAULTS: Readonly<Dials> = {
   roundness: 2,
   spacing: 4,
   wrongness: 0,
-  letterColor: PALETTES.day.letters,
+  letterColor: SCENE_COLOURS.letters,
   fov: 70,
   tilt: 0,
-  skyColor: PALETTES.day.sky,
+  skyColor: SCENE_COLOURS.sky,
   fog: true,
-  fogColor: PALETTES.day.sky,
+  fogColor: SCENE_COLOURS.sky,
   fogNear: 230,
   fogFar: 900,
   floor: true,
   floorTexture: true,
   floorShimmer: false,
-  floorColor: PALETTES.day.floor,
+  floorColor: SCENE_COLOURS.floor,
   ambient: 1.6,
   keyLight: 1.3,
   keyAzimuth: 153,
@@ -95,7 +82,7 @@ export const DIAL_DEFAULTS: Readonly<Dials> = {
   vignette: 0,
 };
 
-/** What a visitor controls from the "play with it" panel on the home page. */
+/** What a visitor controls from the "edit" box on the home page. */
 export interface ToyState {
   x: number;
   y: number;
@@ -105,7 +92,9 @@ export interface ToyState {
   roll: number;
   spin: boolean;
   spinSpeed: number;
-  palette: PaletteName;
+  /** Colour dial: degrees around the colour wheel from the base colours. */
+  hue: number;
+  dark: boolean;
 }
 
 export const TOY_DEFAULTS: Readonly<ToyState> = {
@@ -117,7 +106,8 @@ export const TOY_DEFAULTS: Readonly<ToyState> = {
   roll: 0,
   spin: true,
   spinSpeed: 0.4,
-  palette: 'day',
+  hue: 0,
+  dark: false,
 };
 
 /** Starting view: low at the bottom right, looking up-left at the word. */
