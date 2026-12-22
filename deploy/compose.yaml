@@ -1,0 +1,26 @@
+# Runs on the homelab: the site, plus a Cloudflare Tunnel that connects it to selimhan.dev
+# without opening any ports. Put TUNNEL_TOKEN in deploy/.env (never commit it).
+services:
+  site:
+    image: ghcr.io/selimhanfirat/personal-site:latest
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/config, /data]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [web]
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in deploy/.env}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [web]
+    depends_on: [site]
+
+networks:
+  web: {}

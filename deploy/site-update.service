@@ -1,0 +1,9 @@
+[Unit]
+Description=Update selimhan.dev to the newest published image
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+# Change the path if the repo's deploy folder lives elsewhere on the homelab.
+ExecStart=/opt/personal-site/deploy/update.sh
