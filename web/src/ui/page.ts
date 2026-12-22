@@ -168,7 +168,7 @@ function path(route: Route): HTMLElement {
 }
 
 /** How long the panel takes to slide out (matches `--slide` in style.css). */
-export const SLIDE_MS = 450;
+export const SLIDE_MS = 300;
 
 /**
  * The readable content panel. On the home page it slides away (CSS, keyed on the body's

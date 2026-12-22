@@ -11,7 +11,7 @@
   /* width of the page next to the scene; set by dragging its edge (ui/resize.ts) */
   --page-w: 50vw;
   /* home <-> page: the scene narrows while the page slides in (ui/page.ts waits this long) */
-  --slide: 450ms cubic-bezier(0.65, 0, 0.35, 1);
+  --slide: 300ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 html,
