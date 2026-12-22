@@ -1,4 +1,4 @@
-/** Built-in fonts: label shown in the dev panel → file in public/fonts (without .typeface.json). */
+/** Fonts in public/fonts (without .typeface.json) that `DIAL_DEFAULTS.font` can name. */
 export const FONTS = {
   'helvetiker bold': 'helvetiker_bold',
   helvetiker: 'helvetiker_regular',
@@ -11,7 +11,7 @@ export const FONTS = {
 } as const;
 export type FontId = (typeof FONTS)[keyof typeof FONTS];
 
-/** Every tunable value in the scene. The dev panel (press `) edits these live. */
+/** Every tunable value in the scene. Change the look by editing `DIAL_DEFAULTS` below. */
 export interface Dials {
   font: FontId;
   size: number;

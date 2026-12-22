@@ -49,24 +49,14 @@ function paintStrip(strip: HTMLElement | null, dark: boolean): void {
 
 /**
  * The "edit" box on the home page: move/rotate/spin the word and turn the scene's colours.
- * `onDialsChanged` fires when it changes scene dials, so the dev panel can refresh.
  */
-export function mountToy(
-  panel: HTMLElement,
-  stage: Stage,
-  onDialsChanged: () => void,
-): { setVisible(visible: boolean): void } {
+export function mountToy(panel: HTMLElement, stage: Stage): { setVisible(visible: boolean): void } {
   const { toy } = stage;
   const sliders = [...panel.querySelectorAll<HTMLInputElement>('input[type=range][data-k]')];
   const spin = panel.querySelector<HTMLInputElement>('[data-spin]');
   const dark = panel.querySelector<HTMLInputElement>('[data-dark]');
   const strip = panel.querySelector<HTMLElement>('[data-hue-strip]');
   const reset = panel.querySelector<HTMLButtonElement>('[data-reset]');
-
-  const colourChanged = (): void => {
-    applyColour(stage);
-    onDialsChanged();
-  };
 
   const sync = (): void => {
     for (const s of sliders) s.value = String(toy[s.dataset.k as NumericToyKey]);
@@ -78,7 +68,7 @@ export function mountToy(
   for (const s of sliders) {
     s.addEventListener('input', () => {
       toy[s.dataset.k as NumericToyKey] = Number(s.value);
-      if (s.dataset.k === 'hue') colourChanged();
+      if (s.dataset.k === 'hue') applyColour(stage);
     });
     // localStorage is synchronous: save once the slider is let go, not on every step
     if (s.dataset.k === 'hue') {
@@ -92,7 +82,7 @@ export function mountToy(
   });
   dark?.addEventListener('change', () => {
     toy.dark = dark.checked;
-    colourChanged();
+    applyColour(stage);
     saveColour(toy);
     paintStrip(strip, toy.dark);
   });
@@ -102,7 +92,7 @@ export function mountToy(
     stage.resetSpin();
     stage.controls.reset();
     sync();
-    colourChanged();
+    applyColour(stage);
     saveColour(toy);
   });
 

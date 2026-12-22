@@ -1,7 +1,7 @@
 import { Color } from 'three';
 import { SCENE_COLOURS } from './config';
 
-export interface SceneColours {
+interface SceneColours {
   sky: string;
   floor: string;
 }
