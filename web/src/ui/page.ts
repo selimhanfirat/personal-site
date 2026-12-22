@@ -197,7 +197,14 @@ export function mountPage(panel: HTMLElement): { show(route: Route): void } {
       // If focus was on a link inside the old content, it would drop to <body> when that content
       // is replaced: move it to the new heading instead.
       const hadFocus = panel.contains(document.activeElement);
-      const heading = h('h2', { tabindex: '-1' }, route.heading);
+      // Section pages already name themselves twice (the 3D word and the path), so their heading
+      // is only kept for screen readers. Project pages show it: it's the project's proper name.
+      const quiet = route.id === 'projects' || route.id === 'about' || route.id === 'contact';
+      const heading = h(
+        'h2',
+        { tabindex: '-1', class: quiet ? 'visually-hidden' : '' },
+        route.heading,
+      );
       panel.replaceChildren(h('div', { class: 'content' }, path(route), heading, ...body(route)));
       panel.inert = false;
       panel.scrollTop = 0;
