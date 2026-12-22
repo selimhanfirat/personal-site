@@ -5,6 +5,7 @@ import {
   SMALL,
   TIMELINE,
   type FeaturedProject,
+  type Figure,
   type Link,
   type SmallProject,
   type TimelineEntry,
@@ -31,8 +32,8 @@ function link(l: Link): HTMLElement {
   );
 }
 
-function routeLink(href: string, text: string): HTMLAnchorElement {
-  return h('a', { href, 'data-route': '' }, text);
+function routeLink(href: string, text: string, preview?: string): HTMLAnchorElement {
+  return h('a', { href, 'data-route': '', 'data-preview': preview }, text);
 }
 
 // ── projects ──────────────────────────────────────────────────────────
@@ -48,7 +49,12 @@ function row(name: Child, years: string, line: string, stack: readonly string[])
 }
 
 const projectRow = (p: FeaturedProject): HTMLElement =>
-  row(routeLink(`/projects/${p.slug}`, p.name), p.years, p.oneLiner, p.stack);
+  row(
+    routeLink(`/projects/${p.slug}`, p.name, (p.word ?? p.name).toLowerCase()),
+    p.years,
+    p.oneLiner,
+    p.stack,
+  );
 
 const smallRow = (p: SmallProject): HTMLElement =>
   row(p.link ? link(p.link) : p.name, p.years, p.line, p.stack);
@@ -61,15 +67,39 @@ function projectsIndex(): Child[] {
   ];
 }
 
+function figure(f: Figure): HTMLElement {
+  return h(
+    'figure',
+    {},
+    h(
+      'a',
+      { href: f.src, target: '_blank', rel: 'noopener', title: 'open full size' },
+      h('img', {
+        src: f.src,
+        alt: f.alt,
+        width: String(f.width),
+        height: String(f.height),
+        loading: 'lazy',
+        decoding: 'async',
+      }),
+    ),
+    h('figcaption', {}, f.caption),
+  );
+}
+
 function projectDetail(slug: string | undefined): Child[] {
   const p = FEATURED.find((f) => f.slug === slug);
   if (!p) return [];
+  const [first, ...rest] = p.images ?? [];
   return [
     h('p', { class: 'context' }, `${p.context}, ${p.years}`),
     h('p', { class: 'lead' }, p.summary),
+    first ? figure(first) : null,
     h('h3', { class: 'section' }, 'What I did'),
     h('ul', { class: 'points' }, ...p.points.map((pt) => h('li', {}, pt))),
-    h('p', { class: 'stack' }, `Built with ${listText(p.stack)}.`),
+    ...rest.map(figure),
+    p.outcome ? h('p', { class: 'outcome' }, h('strong', {}, 'Outcome: '), p.outcome) : null,
+    h('p', { class: 'stack' }, `${p.stackLabel ?? 'Built with'} ${listText(p.stack)}.`),
     p.links.length ? h('p', { class: 'links' }, ...p.links.map(link)) : null,
   ];
 }
@@ -129,7 +159,9 @@ function path(route: Route): HTMLElement {
     { class: 'path', 'aria-label': 'you are here' },
     ...parts.flatMap(([label, href], i) => {
       const last = i === parts.length - 1;
-      const part = last ? h('span', { 'aria-current': 'page' }, label) : routeLink(href, label);
+      const part = last
+        ? h('span', { 'aria-current': 'page' }, label)
+        : routeLink(href, label, label);
       return i ? [h('span', { class: 'sep' }, ' / '), part] : [part];
     }),
   );

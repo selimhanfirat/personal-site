@@ -8,6 +8,8 @@ import { loadDials } from './storage';
 import type { DevPanel } from './ui/dev';
 import { byId } from './ui/dom';
 import { mountMenu } from './ui/menu';
+import { mountPreview } from './ui/preview';
+import { mountResizer } from './ui/resize';
 import { mountPage } from './ui/page';
 import { mountToy } from './ui/toy';
 
@@ -29,6 +31,7 @@ addEventListener('keydown', (e) => {
 
 // ── page chrome ───────────────────────────────────────────────────────
 const menu = mountMenu(byId('menu'));
+mountResizer(byId('resize'));
 const page = mountPage(byId('page'));
 const toy = mountToy(byId('toy'), stage, () => dev?.refresh());
 
@@ -39,7 +42,9 @@ setTimeout(hideHint, 9000);
 
 // ── routing: each page swaps the 3D word and the content panel ────────
 let first = true;
+let routeWord = '';
 startRouter((route) => {
+  routeWord = route.word;
   stage.word.setText(route.word, first);
   first = false;
   document.body.dataset.route = route.id;
@@ -48,6 +53,11 @@ startRouter((route) => {
   hint.hidden = route.id !== 'home';
   menu.setCurrent(route.id);
   document.title = route.title;
+});
+
+// Hovering a link previews its word; leaving goes back to the page's own word.
+mountPreview((word) => {
+  stage.word.setText(word ?? routeWord);
 });
 
 stage.start();

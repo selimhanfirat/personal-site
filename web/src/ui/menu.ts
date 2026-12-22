@@ -10,8 +10,7 @@ export function mountMenu(nav: HTMLElement): { setCurrent(id: RouteId): void } {
   const items = [...nav.querySelectorAll<HTMLElement>('a, button')];
 
   const tagline = nav.querySelector<HTMLElement>('[data-tagline]');
-  if (tagline)
-    tagline.replaceChildren(...TAGLINE.flatMap((line, i) => (i ? [h('br'), line] : [line])));
+  if (tagline) tagline.replaceChildren(...TAGLINE.map((line) => h('span', {}, line)));
 
   const ssh = nav.querySelector<HTMLButtonElement>('[data-ssh]');
   if (ssh) {

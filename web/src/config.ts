@@ -47,7 +47,7 @@ export interface Dials {
 }
 
 /** A colour scheme for the scene. */
-export interface Palette {
+interface Palette {
   letters: string;
   sky: string;
   floor: string;

@@ -8,6 +8,8 @@
   --rule: #d9d5ca;
   --line: #16171a;
   --gap: 16px;
+  /* width of the page next to the scene; set by dragging its edge (ui/resize.ts) */
+  --page-w: 50vw;
 }
 
 html,
@@ -42,6 +44,7 @@ button {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: block;
   image-rendering: pixelated;
   cursor: grab;
@@ -99,9 +102,13 @@ button {
   margin: -8px 0 14px;
   color: var(--dim);
 }
+#menu .tagline span {
+  display: block;
+}
 
 /* ── content panel ────────────────────────────────────────────────── */
 #page {
+  container-type: inline-size;
   padding: 0;
   overflow-y: auto;
   scrollbar-color: var(--rule) transparent;
@@ -111,7 +118,7 @@ button {
 #page .content {
   max-width: 70ch;
   margin: 0 auto;
-  padding: 0 56px 96px;
+  padding: 0 clamp(20px, 7cqi, 56px) 96px;
   font-size: 15px;
   line-height: 1.65;
 }
@@ -204,6 +211,20 @@ button {
   border-top: 0;
   padding-top: 0;
 }
+#page figure {
+  margin: 24px 0 28px;
+}
+#page figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+#page figcaption {
+  margin-top: 8px;
+  font-size: 0.85em;
+  color: var(--dim);
+}
 #page ul.plain li + li {
   margin-top: 10px;
 }
@@ -218,28 +239,74 @@ button {
 /* split: the scene keeps the left half, the page takes the right half */
 @media (min-width: 641px) {
   body:not([data-route='home']) #stage {
-    width: 50vw;
+    width: calc(100vw - var(--page-w));
   }
   #page {
     top: 0;
     right: 0;
     bottom: 0;
-    width: 50vw;
+    width: var(--page-w);
     border-width: 0 0 0 1px;
   }
+}
+
+/* the drag handle on the page's left edge: invisible until hovered */
+#resize {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: var(--page-w);
+  z-index: 5;
+  width: 11px;
+  transform: translateX(50%);
+  cursor: col-resize;
+  touch-action: none;
+}
+#resize::after {
+  content: '';
+  position: absolute;
+  inset: 0 4px;
+  transition: background 0.15s;
+}
+#resize:hover::after,
+#resize:focus-visible::after,
+body.resizing #resize::after {
+  background: var(--line);
+}
+#resize:focus-visible {
+  outline: none;
+}
+body[data-route='home'] #resize {
+  display: none;
+}
+body.resizing {
+  cursor: col-resize;
+  user-select: none;
 }
 
 /* ── the toy (home page) ──────────────────────────────────────────── */
 #toy {
   right: var(--gap);
   bottom: var(--gap);
+}
+#toy[open] {
   width: 260px;
+}
+#toy summary {
+  cursor: pointer;
+  list-style: none;
+}
+#toy summary::-webkit-details-marker {
+  display: none;
+}
+#toy summary::before {
+  content: '+ ';
+}
+#toy[open] summary::before {
+  content: '− ';
 }
 #toy .group {
   margin-top: 10px;
-}
-#toy .group:first-child {
-  margin-top: 0;
 }
 #toy .row {
   display: grid;
@@ -313,23 +380,67 @@ button {
   opacity: 0;
 }
 
-/* ── small screens: scene behind, page below the menu ────────────── */
+/* ── small screens: a compact menu bar, the word in a strip under it, the page below ── */
 @media (max-width: 640px) {
-  #toy,
+  #menu {
+    top: 0;
+    right: 0;
+    left: 0;
+    min-width: 0;
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 0 18px;
+    padding: 10px var(--gap) 4px;
+    border-width: 0 0 1px;
+  }
+  #menu .name {
+    margin: 0;
+  }
+  #menu .tagline {
+    flex-basis: 100%;
+    margin: -4px 0 0;
+  }
+  #menu .tagline span {
+    display: inline;
+  }
+  #menu .tagline span + span::before {
+    content: ' · ';
+  }
+  #menu [data-ssh],
+  #resize,
   #hint {
     display: none;
   }
+  #menu a:not(.name),
+  #menu button {
+    padding: 8px 0 8px 1.6ch;
+  }
+  #menu a:not(.name):is(:hover, :focus-visible, [aria-current='page'])::before {
+    top: 8px;
+  }
+
+  body:not([data-route='home']) #stage {
+    height: 38dvh;
+  }
   #page {
-    top: 300px;
-    right: var(--gap);
-    bottom: var(--gap);
-    left: var(--gap);
+    top: 38dvh;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-width: 1px 0 0;
   }
   #page .content {
-    padding: 0 20px 40px;
+    padding: 0 20px 48px;
   }
   #page .path {
     top: 0;
     padding-top: 14px;
+  }
+  #page h2 {
+    font-size: 21px;
+  }
+
+  #toy[open] {
+    width: min(260px, calc(100vw - 2 * var(--gap)));
   }
 }

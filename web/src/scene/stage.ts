@@ -113,12 +113,13 @@ export class Stage {
   }
 
   /**
-   * On narrow canvases (phones, the split layout), widen the lens so the word still fits side to
-   * side. The near end of the word is closer to the camera, so portrait shapes need extra width.
+   * On narrower canvases (phones, the split layout, a dragged-wide page), widen the lens so the
+   * word still fits side to side. The near end of the word is closer to the camera, so the
+   * narrower the canvas, the more extra width it needs.
    */
   private updateLens(): void {
     const aspect = this.camera.aspect;
-    const minH = Math.min(110, CAMERA.minHorizontalFov + Math.max(0, 1 - aspect) * 50);
+    const minH = Math.min(110, CAMERA.minHorizontalFov + Math.max(0, 1.5 - aspect) * 25);
     const halfH = MathUtils.degToRad(minH) / 2;
     const vFovForH = MathUtils.radToDeg(2 * Math.atan(Math.tan(halfH) / this.camera.aspect));
     this.camera.fov = Math.max(this.dials.fov, vFovForH);

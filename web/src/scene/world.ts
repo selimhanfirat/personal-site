@@ -19,7 +19,7 @@ import { withVertexSnap } from './snap';
 
 /**
  * Coarse random-noise floor texture. `shimmer` leaves it unfiltered, so the distance sparkles
- * (tiring to look at); without it, distant texels are averaged by mipmaps while close
+ * (jittery, tiring to look at); without it, distant texels are averaged by mipmaps while close
  * ones stay chunky.
  */
 function noiseTexture(canvas: HTMLCanvasElement, shimmer: boolean): CanvasTexture {

@@ -1,7 +1,7 @@
 import { Vector2, type Material } from 'three';
 
 /**
- * Shared uniforms for the low-fi vertex snap. `uSnapRes` is the internal render size; vertices
+ * Shared uniforms for the vertex snap. `uSnapRes` is the internal render size; vertices
  * are rounded to that pixel grid (divided by `uSnapAmount`, so bigger = coarser = more wobble).
  */
 export const vertexSnap = {

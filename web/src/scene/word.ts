@@ -92,7 +92,12 @@ export class Word {
       this.rebuild();
       return;
     }
-    if (text === this.text && this.phase === 'idle') return;
+    if (text === this.text) {
+      // Changed our mind mid-swap (e.g. a hover preview ended): rise back without rebuilding.
+      this.nextText = null;
+      if (this.phase === 'sinking') this.phase = 'rising';
+      return;
+    }
     this.nextText = text;
     this.phase = 'sinking';
   }

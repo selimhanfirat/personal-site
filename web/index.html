@@ -10,19 +10,30 @@
     <canvas id="stage" aria-label="a huge 3D word, slowly spinning in fog"></canvas>
 
     <nav id="menu" class="box" aria-label="main">
-      <a href="/" data-route="home" class="name">selimhan</a>
+      <a href="/" data-route="home" data-preview="selimhan" class="name">selimhan</a>
       <p class="tagline" data-tagline></p>
-      <a href="/projects" data-route="projects">projects</a>
-      <a href="/about" data-route="about">about</a>
-      <a href="/contact" data-route="contact">contact</a>
+      <a href="/projects" data-route="projects" data-preview="projects">projects</a>
+      <a href="/about" data-route="about" data-preview="about">about</a>
+      <a href="/contact" data-route="contact" data-preview="contact">contact</a>
       <button type="button" data-ssh>ssh</button>
     </nav>
 
     <section id="page" class="box" aria-live="polite" hidden></section>
+    <div
+      id="resize"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="drag to resize the page"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      tabindex="0"
+      title="drag to resize · double-click to reset"
+    ></div>
 
-    <div id="toy" class="box">
+    <details id="toy" class="box">
+      <summary>move</summary>
       <div class="group">
-        <div class="label">move</div>
+        <div class="label">position</div>
         <label class="row"
           ><span>x</span><input type="range" data-k="x" min="-600" max="600" step="1"
         /></label>
@@ -65,7 +76,7 @@
         <button type="button" class="text" data-reset>reset</button>
         <span class="label">dbl-click: reset view</span>
       </div>
-    </div>
+    </details>
 
     <div id="hint" class="box">drag to look around · scroll to zoom · right-drag to pan</div>
 

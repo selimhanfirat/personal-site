@@ -7,7 +7,7 @@ type NumericToyKey = {
 }[keyof ToyState];
 
 /** Sets the scene colours from a named palette. */
-export function applyPalette(stage: Stage, name: PaletteName): void {
+function applyPalette(stage: Stage, name: PaletteName): void {
   const p = PALETTES[name];
   stage.toy.palette = name;
   Object.assign(stage.dials, {
